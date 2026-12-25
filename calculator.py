@@ -25,6 +25,30 @@ def clear_inputs():
 
 st.title("Arithmetic Calculator")
 
+try:
+    auth = st.secrets.get("auth", {})
+except FileNotFoundError:
+    auth = {}
+google = auth.get("google", {})
+if not (
+    auth.get("redirect_uri")
+    and auth.get("cookie_secret")
+    and google.get("client_id")
+    and google.get("client_secret")
+    and google.get("server_metadata_url")
+):
+    st.error("Google sign-in is unavailable. Check the Streamlit secrets setup in README.md.")
+    st.stop()
+
+if not st.user.is_logged_in:
+    if st.button("Sign in with Google", type="primary"):
+        st.login("google")
+    st.stop()
+
+if st.sidebar.button("Sign out"):
+    st.logout()
+    st.stop()
+
 with st.form("calculator"):
     first = st.number_input("First number", value=None, key="first")
     operator = st.selectbox("Operator", ["+", "-", "*", "/"], key="operator")
